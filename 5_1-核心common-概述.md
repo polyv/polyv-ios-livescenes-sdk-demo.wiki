@@ -1,5 +1,13 @@
 ## 关于 **保利威多场景 Common层 代码**
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+- [5.1.1 概述](#5.1.1-%e7%ae%80%e4%bb%8b)
+- [5.1.2 详细解释](#5.1.2-%e8%af%a6%e7%bb%86%e8%a7%a3%e9%87%8a)
+- [5.1.3 如何使用Common层](#5.1.3-%e5%a6%82%e4%bd%95%e4%bd%bf%e7%94%a8Common%e5%b1%82)
+- [5.1.4 Common层文件夹目录结构](#5.1.4-Common%e5%b1%82%e6%96%87%e4%bb%b6%e5%a4%b9%e7%9b%ae%e5%bd%95%e7%bb%93%e6%9e%84)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 ### 5.1.1 简介
 Common层（即 `PolyvLiveCommonModule` 文件夹下全部文件），意译为“通用层”，是完全开源的。本质是对 保利威多场景SDK 的封装。
 
@@ -44,7 +52,7 @@ Common层目的：
 
 &ensp;
 
-### 5.1.3 如何使用 Common 层
+### 5.1.3 如何使用Common层
 必需的集成步骤 —— 已集成 保利威多场景SDK 的前提下，直接将Demo源码中 `PolyvLiveCommonModule` 文件夹，拖入自家项目即可。Xcode 弹窗选项中，`Destination` 选择 `Copy items if needed`，`Added folders` 选择 `Create gourps` 。
 
 * 若企业 **选择 使用 保利威的场景UI源码**，实现快速上线直播能力，保持各端视觉效果统一，则请在Demo源码中，将`云课堂场景PolyvLiveCloudClassScene`、`直播带货场景PolyvLiveEcommerceScene` 与上述步骤一样，也直接拖入自家项目即可。
@@ -66,7 +74,7 @@ Common层目的：
 
 &ensp;
 
-### 5.1.4 Common 层文件夹目录结构
+### 5.1.4 Common层文件夹目录结构
 
 `PolyvLiveCommonModule` 文件夹的目录结构如下：
 
