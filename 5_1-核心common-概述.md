@@ -47,13 +47,13 @@ Common层目的：
 ### 5.1.3 如何使用 Common 层
 必需的集成步骤 —— 已集成 保利威多场景SDK 的前提下，直接将Demo源码中 `PolyvLiveCommonModule` 文件夹，拖入自家项目即可。Xcode 弹窗选项中，`Destination` 选择 `Copy items if needed`，`Added folders` 选择 `Create gourps` 。
 
-* 若企业 **选择使用 保利威的场景UI源码**，实现快速上线直播能力，保持各端视觉效果统一，则请在Demo源码中，将`云课堂场景PolyvLiveCloudClassScene`、`直播带货场景PolyvLiveEcommerceScene` 与上述步骤一样，也直接拖入自家项目即可。
+* 若企业 **选择 使用 保利威的场景UI源码**，实现快速上线直播能力，保持各端视觉效果统一，则请在Demo源码中，将`云课堂场景PolyvLiveCloudClassScene`、`直播带货场景PolyvLiveEcommerceScene` 与上述步骤一样，也直接拖入自家项目即可。
 
-* 若企业 **选择不使用 保利威的场景UI源码**，计划自行实现UI层代码，则参考以下：  
+* 若企业 **选择 不使用 保利威的场景UI源码**，计划自行实现UI层代码，则参考以下：  
 ```
  以 “创建一个播放器，进行直播观看” 为例：
  
-（1）找到 PolyvLiveCommonModule - Modules - Player 文件夹下的 PLVPlayerPresenter.h 类文件  
+（1）面向Common层开发，找到 PolyvLiveCommonModule - Modules - Player 文件夹下的 PLVPlayerPresenter.h 类文件  
 （2）简单阅读 PLVPlayerPresenter.h 的注释说明、使用演示  
 （3）在自家控制器中，引入 #import "PLVPlayerPresenter.h"  
 （4）在自家控制器中，创建 PLVPlayerPresenter` 作为一个播放器对象 （注：大部分Presenter 内部均依赖于 PLVRoomData 房间配置数据，请提前参 PLVRoomLoginClient.h 了解如何配置房间数据）  
