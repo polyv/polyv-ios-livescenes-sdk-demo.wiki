@@ -1,13 +1,16 @@
-## 1 概述
+## 概述
 
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+
 - [1 云课堂场景](#1-%E4%BA%91%E8%AF%BE%E5%A0%82%E5%9C%BA%E6%99%AF)
 - [2 直播带货场景](#2-%E7%9B%B4%E6%92%AD%E5%B8%A6%E8%B4%A7%E5%9C%BA%E6%99%AF)
+- [3 手机开播场景](#3-%E6%89%8B%E6%9C%BA%E5%BC%80%E6%92%AD%E5%9C%BA%E6%99%AF)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
+本项目从属于广州易方信息科技股份有限公司，是一款基于保利威多场景 SDK，包含了云课堂场景、直播带货场景、手机开播场景等多个场景的 Demo。想要集成本项目提供的 SDK，需要在[保利威视频云平台](https://www.polyv.net)注册账号，并开通相关服务。我们推荐的集成方式，是在使用 Demo 中的开源代码的基础上进行集成。关于如何使用开源代码进行集成，详见 [wiki](https://github.com/polyv/polyv-ios-livescenes-sdk-demo/wiki)。
 
 
 直播多场景项目支持的场景有：
@@ -15,6 +18,9 @@
 云课堂场景
 
 直播带货场景
+
+手机开播场景
+
 
 
 
@@ -30,5 +36,8 @@
 
 通过本项目，开发者可以详细地了解到如何使用直播带货 SDK 的播放器、如何对播放器功能进行扩展、如何创建播放器皮肤、如何使用聊天、打赏、商品等功能。开发者下载或者 clone 本项目后，经过简单配置就可运行。
 
+### 3 手机开播场景
 
+手机开播是一款三分屏场景频道直播开播推流的SDK示例演示项目，用户可以高度定制化以及二次开发。项目特色是包含了三分屏开播推流、在线聊天、连麦、PPT文档和白板等功能，非常适合直播视频教学的应用场景。
 
+通过本项目，开发者可以详细地了解到如何使用手机开播SDK、如何对开播功能进行扩展、如何创建开播画面布局、如何使用聊天、连麦、文档等功能。开发者下载或者clone本项目后，经过简单配置就可运行。
