@@ -94,7 +94,6 @@ PLVLCMediaAreaView.m
 ```
 
 ### 5 浮窗
-
 云课堂场景中播放器和PPT分别在主屏（房间顶部显示区域`PLVLCMediaAreaView`）和浮窗`PLVLCMediaFloatView`中，点击浮窗时播放器和PPT互换位置的功能；
 
 浮窗`PLVLCMediaFloatView`对象在`PLVLCMediaAreaView`中初始化并持有，显示是添加`PLVLCCloudClassViewController`的view上显示的。

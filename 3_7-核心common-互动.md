@@ -12,22 +12,68 @@
   - [3.2 具体互动应用实现逻辑](#32-%E5%85%B7%E4%BD%93%E4%BA%92%E5%8A%A8%E5%BA%94%E7%94%A8%E5%AE%9E%E7%8E%B0%E9%80%BB%E8%BE%91)
 - [4 SDK核心类介绍](#4-sdk%E6%A0%B8%E5%BF%83%E7%B1%BB%E4%BB%8B%E7%BB%8D)
   - [4.1 PLVInteractBaseApp](#41-plvinteractbaseapp)
-    - [4.1.1 子类重写方法](#411-%E5%AD%90%E7%B1%BB%E9%87%8D%E5%86%99%E6%96%B9%E6%B3%95)
-    - [4.1.2 代理回调](#412-%E4%BB%A3%E7%90%86%E5%9B%9E%E8%B0%83)
-    - [4.1.3 子类使用的方法](#413-%E5%AD%90%E7%B1%BB%E4%BD%BF%E7%94%A8%E7%9A%84%E6%96%B9%E6%B3%95)
+      - [4.1.1 子类重写方法](#411-%E5%AD%90%E7%B1%BB%E9%87%8D%E5%86%99%E6%96%B9%E6%B3%95)
+      - [4.1.2 代理回调](#412-%E4%BB%A3%E7%90%86%E5%9B%9E%E8%B0%83)
+      - [4.1.3 子类使用的方法](#413-%E5%AD%90%E7%B1%BB%E4%BD%BF%E7%94%A8%E7%9A%84%E6%96%B9%E6%B3%95)
   - [4.2 PLVJSBridge](#42-plvjsbridge)
-    - [4.2.1 对外API介绍](#421-%E5%AF%B9%E5%A4%96api%E4%BB%8B%E7%BB%8D)
-    - [4.2.2 代理回调](#422-%E4%BB%A3%E7%90%86%E5%9B%9E%E8%B0%83)
+      - [4.2.1 对外API介绍](#421-%E5%AF%B9%E5%A4%96api%E4%BB%8B%E7%BB%8D)
+      - [4.2.2 代理回调](#422-%E4%BB%A3%E7%90%86%E5%9B%9E%E8%B0%83)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 ### 1 功能概述
 
-该模块位于文件夹 PolyvLiveCommonModule/Modules/Interact 下，多个场景都可以共用的一个功能模块，包含了如下互动应用：公告、签到、抽奖、答题卡、和问卷，是对sdk层的`PLVInteractWebview`和js桥`PLVJSBridge`的交互封装，使集成互动功能更简单方便。
+该模块位于文件夹 PolyvLiveCommonModule/Modules/Interact 下，多个场景都可以共用的一个功能模块，包含了如下互动应用：公告、签到、抽奖、答题卡、和问卷，是对sdk层的`PLVInteractWebview`和js桥`PLVJSBridge`的交互封装，使集成互动功能更简单方便。由`PLVInteractView`作为核心类来集成。
 
-由`PLVInteractView`作为核心类来集成。
+互动模块需要登陆 socket，在创建聊天模块的时候，已默认自动登录了 socket，所以集成互动功能，最好先集成聊天模块，如果不需要聊天模块，务必提前做好 socket 的登录。、
 
-### 2 核心类介绍
+### 2 socket 登录与登出
+
+首先，导入头文件 `#import <PLVLiveScenesSDK/PLVSocketManager.h>`，登陆代码示例如下：
+
+```objective-c
+// 获取登陆参数
+PLVRoomData *roomData = [PLVRoomDataManager sharedManager].roomData;
+PLVRoomUser *roomUser = roomData.roomUser;
+        
+// 功能配置
+// 是否允许使用分房间功能，优先级高于后台的配置，默认为NO-不允许
+[PLVSocketManager sharedManager].allowChildRoom = allow;
+
+// Socket 登录管理
+PLVSocketUserType userType = [PLVRoomUser sockerUserTypeWithRoomUserType:roomUser.viewerType];
+[[PLVSocketManager sharedManager] loginWithChannelId:roomData.channelId viewerId:roomUser.viewerId viewerName:roomUser.viewerName avatarUrl:roomUser.viewerAvatar actor:nil userType:userType];
+```
+
+其次，需要监听 socket 模块的回调，遵循协议 `PLVSocketManagerProtocol` 并添加监听代码示例如下：
+
+```objective-c
+[[PLVSocketManager sharedManager] addDelegate:self delegateQueue:dispatch_get_main_queue()];
+```
+
+代码示例中，`delegateQueue` 参数传入 `dispatch_get_main_queue()` 表示希望回调方法从主线程执行，socket 模块登陆成功、失败回调如下：
+
+```objective-c
+#pragma mark - PLVSocketManager Protocol
+
+/// socket 登录成功回调
+- (void)socketMananger_didLoginSuccess:(NSString *)ackString {
+    // 可显示socket 登陆成功提示
+}
+
+/// socket 登录失败回调
+- (void)socketMananger_didLoginFailure:(NSError *)error {
+    // 可弹出 socket 登陆失败弹窗
+}
+```
+
+最后，离开直播间页面时，需要对 socket 模块进行登出，代码示例如下：
+
+```objective-c
+[[PLVSocketManager sharedManager] logout];
+```
+
+### 3 核心类介绍
 
 代码如下：
 
@@ -42,7 +88,7 @@ interactView.frame = self.view.bounds;
 
 具体的使用方法请参考`PLVLCCloudClassViewController`、`PLVECWatchRoomViewController`中对`PLVInteractView`接口的调用。
 
-#### 2.1 对外API介绍
+#### 3.1 对外API介绍
 
 `PLVInteractView`定义了如下几个需要在页面中使用的方法：
 
@@ -80,11 +126,11 @@ interactView.frame = self.view.bounds;
 @end
 ```
 
-#### 2.1 实现介绍
+#### 3.2 实现介绍
 
 `PLVInteractView`内部实现了互动应用的逻辑：
 
-##### 2.1.1 初始化
+##### 3.2.1 初始化
 
 ```objective-c
 - (instancetype)initWithFrame:(CGRect)frame{
@@ -109,7 +155,6 @@ interactView.frame = self.view.bounds;
     self.keepInteractViewTop = YES;
 }
 ```
-
 + 初始化UI
 
 `setupUI`方法初始化互动应用Webview`PLVInteractWebview`对象，通过设置`PLVInteractWebview`加载在线、本地资源。
@@ -134,7 +179,7 @@ interactView.frame = self.view.bounds;
 
 `setupInteractApps`设置具体的互动应用，将所需的互动应用添加进来。
 
-##### 2.1.2 互动应用的实现
+##### 3.2.2 互动应用的实现
 
 设置互动应用即将想要的互动应用添加进来。见方法：`setupInteractApps`
 
@@ -156,16 +201,15 @@ interactView.frame = self.view.bounds;
     [self.interactDict setObject:app forKey:eventString];
 }
 ```
-
 `setupInteractApps`方法的逻辑分为两步：
 
 1. 实例化具体的互动应用，并设置对应的回调。注意，通用控制不属于业务上的互动应用，他是用于控制所有互动应用的一个通用类，是必须要添加的。
 
 2. 将所有互动应用添加到互动应用webView中。
 
-### 3 互动应用的实现
+### 4 互动应用的实现
 
-#### 3.1 互动应用类简介
+#### 4.1 互动应用类简介
 
 互动应用的具体实现在PolyvLiveCommonModule/Modules/Interact目录下与`PLVInteractView`同级目录，共有5个互动应用，每个类分别表示：
 
@@ -178,19 +222,19 @@ interactView.frame = self.view.bounds;
 该目录的其他类：
 `PLVInteractBaseApp+General`是sdk中`PLVInteractBaseApp`扩展类，该类主要是使用SDK 层`PLVSocketManager`给服务端发送数据。
 
-#### 3.2 具体互动应用实现逻辑
+#### 4.2 具体互动应用实现逻辑
 
 5个互动应用均继承自`PLVInteractBaseApp`，`PLVInteractBaseApp`主要是绑定js桥、发送数据到webView和与代理回调。
 
 5个互动应用子类分别处理各自功能，发组装数据发送到webView。
 
-### 4 SDK核心类介绍
+### 5 SDK核心类介绍
 
-#### 4.1 PLVInteractBaseApp
+#### 5.1 PLVInteractBaseApp
 
 PLVInteractBaseApp是互动应用基础类，所有的互动应用以该类作为父类拓展，来实现各自的业务逻辑。
 
-###### 4.1.1 子类重写方法
+###### 5.1.1 子类重写方法
 
 需要具体的互动应用子类重写的方法。
 
@@ -208,7 +252,7 @@ PLVInteractBaseApp是互动应用基础类，所有的互动应用以该类作�
 
 ```
 
-###### 4.1.2 代理回调
+###### 5.1.2 代理回调
 
 ```objective-c
 @protocol PLVInteractBaseAppDelegate <NSObject>
@@ -223,7 +267,7 @@ PLVInteractBaseApp是互动应用基础类，所有的互动应用以该类作�
 @end
 ```
 
-###### 4.1.3 子类使用的方法
+###### 5.1.3 子类使用的方法
 
 父类中定义了一些通用方法可供互动应用子类调用。
 
@@ -246,11 +290,11 @@ PLVInteractBaseApp是互动应用基础类，所有的互动应用以该类作�
 - (void)submitResultTimeoutCallback:(NSString *)event;
 ```
 
-#### 4.2 PLVJSBridge
+#### 5.2 PLVJSBridge
 
 PLVJSBridge是Webview Js交互器，可用于与Webview 进行数据交互)
 
-###### 4.2.1 对外API介绍
+###### 5.2.1 对外API介绍
 
 ```objective-c
 /// 添加对象作为接收者
@@ -300,7 +344,7 @@ PLVJSBridge是Webview Js交互器，可用于与Webview 进行数据交互)
 
 方法API调用代码的示例可以在`PLVInteractView`、`PLVInteractBaseApp`和`PLVInteractBaseApp`子类中找到。
 
-###### 4.2.2 代理回调
+###### 5.2.2 代理回调
 
 ```objective-c
 @protocol PLVJSBridgeDelegate <NSObject>

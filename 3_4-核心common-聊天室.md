@@ -14,13 +14,13 @@
 
 ### 1 功能概述
 
-该模块位于文件夹 PolyvLiveCommonModule/Modules/Chatroom 下，聊天室的信息接收及发送依赖于socket，即要用 SDK 层的 `PLVSocketManager` 完成登录后，才能正常使用聊天室的功能。聊天室模块采用 MVP 模式设计，将 View 层对 SDK 层的聊天室 `chatroomManager` 的直接调用隔离开，并将多个场景中对 `chatroomManager` 的共用代码抽离封装起来，使 View 层的逻辑更简洁。
+该模块位于文件夹 PolyvLiveCommonModule/Modules/Chatroom 下，采用 MVP 模式设计，将 View 层对 SDK 层的聊天室 `chatroomManager` 的直接调用隔离开，并将多个场景中对 `chatroomManager` 的共用代码抽离封装起来，使 View 层的逻辑更简洁。
 
 ### 2 核心类介绍
 
 #### 2.1 PLVChatroomPresenter
 
-`PLVChatroomPresenter` 类主要负责聊天室 socket 消息的接收与发送，同时还提供以下功能：
+`PLVChatroomPresenter` 类主要负责 socket  的登录、socket 消息的接收与发送，同时还提供以下功能：
 
 1. 对直播间数据的在线人数、观看热度、点赞数进行实时更新；
 
@@ -37,10 +37,11 @@
 ```objective-c
 /// 初始化方法
 /// @param count 每次调用接口获取的聊天消息条数，不得小于1
-- (instancetype)initWithLoadingHistoryCount:(NSUInteger)count;
+/// @param allow 是否允许使用分房间功能
+- (instancetype)initWithLoadingHistoryCount:(NSUInteger)count childRoomAllow:(BOOL)allow;
 ```
 
-也可使用 `-init` 方法初始化，此时每次调用接口获取的聊天消息条数为默认值 20。
+也可使用 `-init` 方法初始化，此时每次调用接口获取的聊天消息条数为默认值 20，默认不允许使用分房间功能。
 
 ##### 2.1.2 设置监听器
 
@@ -48,7 +49,7 @@
 
 ```objective-c
 // 初始化聊天室Presenter并设置delegate
-self.presenter = [[PLVChatroomPresenter alloc] initWithLoadingHistoryCount:20];
+self.presenter = [[PLVChatroomPresenter alloc] initWithLoadingHistoryCount:10 childRoomAllow:YES];
 self.presenter.delegate = self;
 ```
 
@@ -99,6 +100,8 @@ self.presenter.delegate = self;
 
 加载聊天记录成功或失败都会通过 2.1.2 所提到的 `delegate` 方法通知 Scene 层。
 
+注意，初始化 `PLVChatroomPresenter` 实例对象时，即自动获取了第一页的聊天记录，并触发获取历史聊天记录相关回调。
+
 ##### 2.1.4 发送消息
 
 `PLVChatroomPresenter` 类提供发送各类消息的API，并把消息封装成数据模型返回，具体接口定义如下：
@@ -126,9 +129,9 @@ self.presenter.delegate = self;
 /// @param emitMode 自定义消息emitMode字段
 /// @return 是否成功发送的布尔值
 - (BOOL)sendCustomMessageWithEvent:(NSString *)event
-                                            data:(NSDictionary *)data
-                                             tip:(NSString * _Nullable)tip
-                                        emitMode:(int)emitMode;
+                              data:(NSDictionary *)data
+                               tip:(NSString * _Nullable)tip
+                          emitMode:(int)emitMode;
 
 /// 发送点赞消息
 - (void)sendLike;
@@ -136,7 +139,28 @@ self.presenter.delegate = self;
 
 发送消息成功时接口返回消息数据模型，失败时返回 `nil`。
 
-##### 2.1.5 销毁
+##### 2.1.5 禁言和踢人
+
+在讲师端，还支持踢人与禁言的操作，在初始化 `PLVChatroomPresenter` 的实例对象时，可设置属性 `specialRole` 为 `YES`，表示当前登陆用户是特殊身份（讲师），此时登录用户将不受聊天室是否关闭、禁言的影响，且可以发送对其他在线成员进行禁言、踢人操作。
+
+```objective-c
+self.presenter.specialRole = YES;
+```
+
+Scene 层可直接调用 SDK 的 `PLVChatroomManager` 的以下方法发送禁言/取消禁言、踢人消息：
+
+```objective-c
+/// 发送禁言消息，讲师端专用接口
+/// @param banned YES-禁言 NO-取消禁言
+/// @param userId 被禁言/取消禁言的用户ID
+- (BOOL)sendBandMessage:(BOOL)banned bannedUserId:(NSString *)userId;
+
+/// 发送踢人消息，讲师端专用接口
+/// @param userId 被踢出的用户ID
+- (BOOL)sendKickMessageWithUserId:(NSString *)userId;
+```
+
+##### 2.1.6 销毁
 
 Scene 层在退出当前场景时，对 `presenter` 实例进行销毁操作。销毁方法定义如下：
 
