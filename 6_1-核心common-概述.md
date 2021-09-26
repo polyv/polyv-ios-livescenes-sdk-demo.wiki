@@ -43,7 +43,7 @@ Common层目的：
 
 以上两类 `UI代码` 分别位于（请提前下载Demo源码）：
 
-* 第一类（企业特征UI）：位于上层 “Scene场景层” 文件夹下（即 `云课堂场景PolyvLiveCloudClassScene`、`直播带货场景PolyvLiveEcommerceScene`）
+* 第一类（企业特征UI）：位于上层 “Scene场景层” 文件夹下（即 `云课堂场景PLVLiveCloudClassScene`、`直播带货场景PLVLiveEcommerceScene`）
 * 第二类（通用UI）：位于 “Common通用层” 文件夹下（即 `PLVLiveCommonModule`）
 
 得益于以上设计，Common 层做到不依赖也不关注“企业特征UI”，更纯净低耦合，实用特点如下：
