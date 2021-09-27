@@ -1,6 +1,5 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [常见问题](#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98)
   - [1 设置用户唯一标识的意义](#1-%E8%AE%BE%E7%BD%AE%E7%94%A8%E6%88%B7%E5%94%AF%E4%B8%80%E6%A0%87%E8%AF%86%E7%9A%84%E6%84%8F%E4%B9%89)
@@ -11,6 +10,8 @@
     - [3.3  `pod install` 和 `pod update` 的区别](#33--pod-install-%E5%92%8C-pod-update-%E7%9A%84%E5%8C%BA%E5%88%AB)
     - [3.4 查询 CocoaPods 版本](#34-%E6%9F%A5%E8%AF%A2-cocoapods-%E7%89%88%E6%9C%AC)
     - [3.5 Homebrew & RubyGems](#35-homebrew--rubygems)
+  - [4 多场景SDK与点播SDK同时集成步骤说明](#4-%E5%A4%9A%E5%9C%BA%E6%99%AFsdk%E4%B8%8E%E7%82%B9%E6%92%ADsdk%E5%90%8C%E6%97%B6%E9%9B%86%E6%88%90%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E)
+    - [4.1 同时集成多场景SDK1.6.0版本与点播SDK2.16.3版本](#41-%E5%90%8C%E6%97%B6%E9%9B%86%E6%88%90%E5%A4%9A%E5%9C%BA%E6%99%AFsdk160%E7%89%88%E6%9C%AC%E4%B8%8E%E7%82%B9%E6%92%ADsdk2163%E7%89%88%E6%9C%AC)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -121,3 +122,47 @@ $ brew install ruby
 ```
 
 RubyGems 官网为 [https://rubygems.org](https://rubygems.org/)。
+
+#### 4 多场景SDK与点播SDK同时集成步骤说明
+
+##### 4.1 同时集成多场景SDK1.6.0版本与点播SDK2.16.3版本
+
+使用如下语句集成时：
+
+```ruby
+pod 'PLVLiveScenesSDK', '1.6.0'
+pod 'PolyvVodSDK', '2.16.3'
+```
+
+会出现如下报错：
+
+```ruby
+The 'XXXXX' target has frameworks with conflicting names: alicloudhttpdns.framework, alicloudutils.framework, and utdid.framework.
+```
+
+解决方案如下：
+
+```ruby
+# pod 'PLVLiveScenesSDK', '1.6.0'
+# pod 'PolyvVodSDK', '2.16.3'
+
+#注释上述代码，替换为下列代码
+
+pod 'PLVLiveScenesSDK', '1.6.0', :subspecs => ['BaseSDK','Core', 'Player']
+pod 'AgoraRtcEngine_iOS', '2.9.0.107'
+pod 'PLVSocketIOClientSwift', '~> 0.1.0'
+# 不使用use_Farmeworks!时使用pod "PLVSocket", "~> 0.2.0"  替换pod "PLVSocketIOClientSwift" 
+pod "UCloudRtcSdk", "1.9.1"
+pod "TXLiteAVSDK_Professional", "8.3.9884"
+pod "AliyunOSSiOS", "~> 2.10.8"
+pod "PLVModel", "~> 1.0.4"
+ 
+pod 'PolyvVodSDK', '~> 2.16.3', :subspecs => ['Core', 'Player']
+pod 'SSZipArchive', '~> 2.1.5'
+pod 'WCDB', '~> 1.0.6'
+pod 'PLVAliHttpDNS', '~> 1.10.0'
+```
+
+出现报错的原因为多场景SDK与点播SDK同时依赖使用alicloudhttpdns.framework等framework。保利威多场景SDK以及点播SDK支持subspecs的pod集成方式，可灵活集成多场景SDK和点播SDK，只引入一次依赖库。
+
+若出现旧版本点播SDK与多场景SDK1.6.0版本出现`PLVIJKPlayer`的冲突，推荐升级旧版本点播SDK至2.16.3版本。若仍无法解决，可联系保利威技术支持工作人员寻求协助。
