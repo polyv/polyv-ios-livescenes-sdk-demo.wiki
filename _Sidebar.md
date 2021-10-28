@@ -1,10 +1,3 @@
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
-
-- [云课堂](#%E4%BA%91%E8%AF%BE%E5%A0%82)
-
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
 ### 云课堂
 [[概述|Home]]
