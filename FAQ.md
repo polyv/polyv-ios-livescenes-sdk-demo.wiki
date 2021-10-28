@@ -12,6 +12,17 @@
     - [3.5 Homebrew & RubyGems](#35-homebrew--rubygems)
   - [4 多场景SDK与点播SDK同时集成步骤说明](#4-%E5%A4%9A%E5%9C%BA%E6%99%AFsdk%E4%B8%8E%E7%82%B9%E6%92%ADsdk%E5%90%8C%E6%97%B6%E9%9B%86%E6%88%90%E6%AD%A5%E9%AA%A4%E8%AF%B4%E6%98%8E)
     - [4.1 同时集成多场景SDK1.6.0版本与点播SDK2.16.3版本](#41-%E5%90%8C%E6%97%B6%E9%9B%86%E6%88%90%E5%A4%9A%E5%9C%BA%E6%99%AFsdk160%E7%89%88%E6%9C%AC%E4%B8%8E%E7%82%B9%E6%92%ADsdk2163%E7%89%88%E6%9C%AC)
+  - [5 聊天室模块升级到1.7.0版本变动说明](#5-%E8%81%8A%E5%A4%A9%E5%AE%A4%E6%A8%A1%E5%9D%97%E5%8D%87%E7%BA%A7%E5%88%B0170%E7%89%88%E6%9C%AC%E5%8F%98%E5%8A%A8%E8%AF%B4%E6%98%8E)
+    - [5.1 SDK](#51-sdk)
+    - [5.1.1 PLVChatroomManager](#511-plvchatroommanager)
+    - [5.1.2 PLVSocketManager](#512-plvsocketmanager)
+    - [5.2 Common](#52-common)
+    - [5.2.1 PLVChatroomPresenter](#521-plvchatroompresenter)
+    - [5.3 Scene](#53-scene)
+    - [5.3.1 PLVLCChatroomViewModel](#531-plvlcchatroomviewmodel)
+    - [5.3.2 PLVECChatroomViewModel](#532-plvecchatroomviewmodel)
+    - [5.3.3 PLVLSChatroomViewModel](#533-plvlschatroomviewmodel)
+    - [5.3.4 PLVSAChatroomViewModel](#534-plvsachatroomviewmodel)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -166,3 +177,221 @@ pod 'PLVAliHttpDNS', '~> 1.10.0'
 出现报错的原因为多场景SDK与点播SDK同时依赖使用alicloudhttpdns.framework等framework。保利威多场景SDK以及点播SDK支持subspecs的pod集成方式，可灵活集成多场景SDK和点播SDK，只引入一次依赖库。
 
 若出现旧版本点播SDK与多场景SDK1.6.0版本出现`PLVIJKPlayer`的冲突，推荐升级旧版本点播SDK至2.16.3版本。若仍无法解决，可联系保利威技术支持工作人员寻求协助。
+
+#### 5 聊天室模块升级到1.7.0版本变动说明
+	
+	
+##### 5.1 SDK
+
+注意：若升级 SDK 后，直接升级我们 Common 层的代码，则无需关注 SDK 层的改动；如果只升级 SDK 而不升级 Common 层的源码，或者没有使用 Common 层的源码，则需要针对以下改动做相应的修改。
+
+##### 5.1.1 PLVChatroomManager
+
+1. 发送文本消息、引用消息的 API 修改：
+
+   ```objective-c
+   // 该方法被移除
+   - (BOOL)sendSpeakMessage:(PLVSpeakMessage *)message needIdCallback:(BOOL)needIdCallback; 
+   // 替换为以下方法 
+   - (BOOL)sendSpeakMessage:(PLVSpeakMessage *)message callback:(void (^ _Nullable)(NSString *msgId))callback;
+   
+   // 以下两个方法被移除
+   - (BOOL)sendSpeakMessage:(PLVSpeakMessage *)message replyMsgId:(NSString * _Nullable)replyMsgId needIdCallback:(BOOL)needIdCallback; 
+   - (BOOL)sendSpeakMessage:(PLVSpeakMessage *)message replyMsgId:(NSString * _Nullable)replyMsgId needIdCallback:(BOOL)needIdCallback callback:(void (^ _Nullable)(NSString *msgId))callback;
+   // 替换为以下两个方法
+   - (BOOL)sendQuoteMessage:(PLVQuoteMessage *)message; 
+   - (BOOL)sendQuoteMessage:(PLVQuoteMessage *)message callback:(void (^ _Nullable)(NSString *msgId))callback;
+   
+   // 该方法被移除
+   - (BOOL)sendImageEmotionMessage:(PLVImageEmotionMessage *)message callback:(void (^ _Nullable)(PLVImageEmotionMessage *message))callback;
+   // 替换为以下方法
+   - (BOOL)sendImageEmotionMessage:(PLVImageEmotionMessage *)message;
+   ```
+
+   
+
+##### 5.1.2 PLVSocketManager
+
+1. 接收图片表情消息（emotion）消息的回调发生如下变动：
+
+   ```objective-c
+   - (void)socketMananger_didReceiveMessage:(NSString *)subEvent
+                                       json:(NSString *)jsonString
+                                 jsonObject:(id)object {
+       NSDictionary *jsonDict = (NSDictionary *)object;
+       if (![jsonDict isKindOfClass:[NSDictionary class]]) {
+           return;
+       }
+       if ([subEvent isEqualToString:@"EMOTION"]) {   // someone logged in chatroom
+           //1.7.0以前的版本接收到图片表情消息的位置
+       }
+   }
+   
+   - (void)socketMananger_didReceiveEvent:(NSString *)event subEvent:(NSString *)subEvent json:(NSString *)jsonString jsonObject:(id)object {
+       NSDictionary *jsonDict = PLV_SafeDictionaryForValue(object);
+       if ([event isEqualToString:@"emotion"]) {// someone send a image emotion
+          //1.7.0以后（含1.7.0版本）接收到图片表情消息的位置
+      }
+   }
+   ```
+
+
+
+##### 5.2 Common
+
+若升级完 SDK 和 Common 层的源码，同步也升级了 Scene 层的源码，则无需关注以下改动；若只升级SDK 和 Common 层的源码，不升级 Scene 层的源码，或没有使用 Scene 层的源码的客户，则需要针对以下改动做相应的修改。
+
+##### 5.2.1 PLVChatroomPresenter
+
+1. `PLVChatroomPresenterProtocol` 有以下两个 delegate 方法发生变动
+
+   ```objective-c
+   /// 以下回调被删除
+   - (void)chatroomPresenter_sendImageEmotionMessageStatus:(PLVImageEmotionMessage *)message;
+   
+   /// 以下回调有更改
+   - (void)chatroomPresenter_loadImageEmotionsSuccess:(NSArray <NSDictionary *> *)dictArray;
+   /// 改为
+   - (void)chatroomPresenter_loadImageEmotionsSuccess;
+   ```
+
+2. API 的改动如下：
+
+   ```objective-c
+   // 该方法被移除
+   - (PLVChatModel * _Nullable)chatModelWithMsgStateForSendSpeakMessage:(NSString *)content replyChatModel:(PLVChatModel * _Nullable)replyChatModel;
+   // 可用以下方法代替
+   - (PLVChatModel * _Nullable)sendSpeakMessage:(NSString *)content replyChatModel:(PLVChatModel * _Nullable)replyChatModel;
+   
+   // 该方法被删除
+   - (PLVChatModel * _Nullable)sendImageEmotionId:(NSString *)imageId;
+   // 改为以下方法
+   - (PLVChatModel * _Nullable)sendImageEmotionId:(NSString *)imageId imageUrl:(NSString *)imageUrl;
+   
+   // 该方法被删除，改为直接调用 [[PLVChatroomManager sharedManager] sendCloseRoom:close];
+   - (BOOL)sendCloseRoom:(BOOL)closeRoom;
+   ```
+
+3. 以下属性改动：
+
+   ```objective-c
+   @property (nonatomic, assign) BOOL specialRole;
+   // 布尔属性 specialRole 改为对外只读，无需外部配置
+   @property (nonatomic, assign, readonly) BOOL specialRole;
+   
+   // 以下属性删除，改为直接通过 [PLVChatroomManager sharedManager].closeRoom 读取
+   @property (nonatomic, assign, readonly) BOOL closeRoom;
+   
+   // 新增以下属性，可用于获取图片表情资源数组
+   @property (nonatomic, strong, readonly) NSArray *imageEmotionArray;
+   ```
+
+4. 内部逻辑改动：
+
+   ```objective-c
+   // Scene 层无需再调用 ViewModel 的以下方法加载图片表情资源，Common 层的 PLVChatroomPresenter 初始化时会自动调用
+   - (void)loadImageEmotions;
+   ```
+
+
+
+##### 5.3 Scene
+
+若升级了 SDK、Common 层、Scene 层 ViewModel 的源码后，同步升级 UI 部分的源码，则无需关注以下改动；若 Scene 层未升级 UI 部分的源码，只升级了聊天室的 ViewModel，则需要针对以下改动做相应的修改。
+
+##### 5.3.1 PLVLCChatroomViewModel
+
+1. 协议 `PLVLCChatroomViewModelProtocol` 的 delegate 方法有以下改动：
+
+   ```objective-c
+   // 该方法被删除
+   - (void)chatroomViewModel_loadEmotionSuccess;
+   // 改为以下方法代替
+   - (void)chatroomViewModel_loadImageEmotionSuccess:(NSArray<NSDictionary *> *)dictArray;
+   
+   // 新增以下方法，加载图片表情资源失败时触发
+   - (void)chatroomViewModel_loadImageEmotionFailure;
+   ```
+
+
+
+##### 5.3.2 PLVECChatroomViewModel
+
+1. 协议 `PLVECChatroomViewModelProtocol` 的 delegate 方法有以下改动：
+
+   ```objective-c
+   // 删除以下图片表情资源加载相关的回调，因为直播带货场景没有图片表情消息功能
+   - (void)chatroomViewModel_loadEmotionSuccess;
+   ```
+
+
+
+##### 5.3.3 PLVLSChatroomViewModel
+
+1. 协议 `PLVLSChatroomViewModelProtocol` 的 delegate 方法有以下改动：
+
+   ```objective-c
+   // 该方法被删除
+   - (void)chatroomViewModel_loadEmotionSuccess;
+   // 改为以下方法代替
+   - (void)chatroomViewModel_loadImageEmotionSuccess:(NSArray<NSDictionary *> *)dictArray;
+   
+   // 新增以下方法，加载图片表情资源失败时触发
+   - (void)chatroomViewModel_loadImageEmotionFailure;
+   
+   // 新增以下方法，当发送消息包含违禁词或图片违规时触发
+   - (void)chatroomViewModel_didSendProhibitMessgae;
+   ```
+
+
+##### 5.3.4 PLVSAChatroomViewModel
+
+1. 协议 `PLVSAChatroomViewModelProtocol` 的 delegate 方法有以下改动：
+
+   ```objective-c
+   // 该方法被删除
+   - (void)chatroomViewModel_loadEmotionSuccess;
+   // 改为以下方法代替
+   - (void)chatroomViewModel_loadImageEmotionSuccess:(NSArray<NSDictionary *> *)dictArray;
+   
+   // 新增以下方法，加载图片表情资源失败时触发
+   - (void)chatroomViewModel_loadImageEmotionFailure;
+   
+   // 新增以下方法
+   // 重发公聊消息后触发
+   - (void)chatroomViewModelDidResendMessage:(PLVSAChatroomViewModel *)viewModel;
+   // 当发送消息包含违禁词或图片违规时触发
+   - (void)chatroomViewModelDidSendProhibitMessgae:(PLVSAChatroomViewModel *)viewModel;
+   ```
+
+2. 删除以下属性：
+
+   ```objective-c
+   // 以下属性删除，改为直接通过 [PLVChatroomManager sharedManager].closeRoom 读取
+   @property (nonatomic, assign, readonly) BOOL closeRoom;
+   ```
+
+3. 以下 API 改动：
+
+   ```objective-c
+   // 该方法被删除，改为直接调用 [[PLVChatroomManager sharedManager] sendCloseRoom:close];
+   - (BOOL)sendCloseRoom:(BOOL)closeRoom;
+   
+   // 该方法被删除
+   - (BOOL)resendSpeakMessage:(NSString *)content replyChatModel:(PLVChatModel * _Nullable)replyChatModel;
+   // 改为以下方法
+   - (BOOL)resendSpeakMessage:(PLVChatModel *)model replyChatModel:(PLVChatModel * _Nullable)replyChatModel;
+   
+   // 该方法被删除
+   - (BOOL)resendImageMessage:(UIImage *)image imageId:(NSString *)imageId;
+   // 改为以下方法
+   - (BOOL)resendImageMessage:(PLVChatModel *)model;
+   
+   // 该方法被删除
+   - (BOOL)resendImageEmotionMessage:(NSString *)imageId imageUrl:(NSString *)imageUrl;
+   // 改为以下方法
+   - (BOOL)resendImageEmotionMessage:(PLVChatModel *)model;
+   ```
+
+   
+

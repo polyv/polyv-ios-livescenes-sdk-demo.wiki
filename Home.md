@@ -3,7 +3,6 @@
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
-
 - [1 云课堂场景](#1-%E4%BA%91%E8%AF%BE%E5%A0%82%E5%9C%BA%E6%99%AF)
 - [2 直播带货场景](#2-%E7%9B%B4%E6%92%AD%E5%B8%A6%E8%B4%A7%E5%9C%BA%E6%99%AF)
 - [3 手机开播场景](#3-%E6%89%8B%E6%9C%BA%E5%BC%80%E6%92%AD%E5%9C%BA%E6%99%AF)

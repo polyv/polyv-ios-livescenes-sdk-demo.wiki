@@ -1,3 +1,11 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [云课堂](#%E4%BA%91%E8%AF%BE%E5%A0%82)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 ### 云课堂
 [[概述|Home]]
 
@@ -35,14 +43,26 @@
 </details>
 
 <details open="open">
+<summary>互动学堂场景</summary>
+
+* [[互动学堂场景（页面）|6_1 互动学堂场景（页面）]]
+* [[手机开播场景 登录|6_2 互动学堂场景 登录]]
+* [[手机开播场景 工具栏|6_3 互动学堂场景 工具栏]]
+* [[手机开播场景 工具栏|6_4 互动学堂场景 工具栏]]
+* [[互动学堂场景 文档|6_5 互动学堂场景 文档]]
+* [[互动学堂场景 聊天室|6_6 互动学堂场景 聊天室]]
+* [[互动学堂场景 连麦|6_7 互动学堂场景 连麦]]
+</details>
+
+<details open="open">
 <summary>核心common</summary>
 
-* [[核心common 概述|6_1 核心common 概述]]
-* [[核心common 数据|6_2 核心common 数据]]
-* [[核心common 播放器|6_3 核心common 播放器]]
-* [[核心common 聊天室|6_4 核心common 聊天室]]
-* [[核心common PPT|6_5 核心common PPT]]
-* [[核心common 互动|6_7 核心common 互动]]
+* [[核心common 概述|7_1 核心common 概述]]
+* [[核心common 数据|7_2 核心common 数据]]
+* [[核心common 播放器|7_3 核心common 播放器]]
+* [[核心common 聊天室|7_4 核心common 聊天室]]
+* [[核心common PPT|7_5 核心common PPT]]
+* [[核心common 互动7_6 核心common 互动]]
 </details>
 
 
